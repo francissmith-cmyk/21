@@ -1069,8 +1069,8 @@ public class Playgame
                 
                 opponentPlayerList.remove(opponentPlayerList.size() - 1);
                 
-                String valStr = (removedCardVal >= 100) ? "\u001B[31mL\u001B[0m" : String.valueOf(removedCardVal);
-                System.out.println(actorName + "\u001B[33mremoved\u001B[0m" + targetName + " last card (" + valStr + ").");
+                String valStr = (removedCardVal >= 100) ? " \u001B[31mL\u001B[0m " : String.valueOf(removedCardVal);
+                System.out.println(actorName + " \u001B[33mremoved\u001B[0m " + targetName + " last card (" + valStr + ").");
             } 
             else 
             {
