@@ -1739,7 +1739,7 @@ public class Playgame
             if (!usedTrump && botIsLosing && highStakes && gap >= 1 && gap < 8) 
             {
             	botPause(400);
-                String cardNeeded = gap + " card";
+                String cardNeeded = gap + " Card";
                 if (botHasTrump(cardNeeded) && Card.isCardInDeck(gap)) 
                 {
                     playBotTrump(cardNeeded); 
@@ -1893,7 +1893,7 @@ public class Playgame
             {
                 int trumpIdx = (int)(Math.random() * TrumpDeck.deck.size());
                 TrumpCard drawnTrump = TrumpDeck.deck.get(trumpIdx);
-                userTrump.add(drawnTrump);
+                botTrump.add(drawnTrump);
                 BotTrumps++;
                 System.out.println("Your opponent drew a trump card.");
             }
