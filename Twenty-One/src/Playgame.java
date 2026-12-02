@@ -1889,6 +1889,14 @@ public class Playgame
             botPlayer.add(drawn);
             botValue += drawn.getNumber();
             System.out.println("Your opponent drew a card.");
+            if ((int)(Math.random() * 4) == 0) 
+            {
+                int trumpIdx = (int)(Math.random() * TrumpDeck.deck.size());
+                TrumpCard drawnTrump = TrumpDeck.deck.get(trumpIdx);
+                userTrump.add(drawnTrump);
+                BotTrumps++;
+                System.out.println("Your opponent drew a trump card.");
+            }
             botStood = false;
             userStood = false;
         }
