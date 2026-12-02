@@ -1838,20 +1838,7 @@ public class Playgame
         userGuaranteedBust = isUserGuaranteedBust(visibleUserScore);
         bustChance = getBustProbability(botValue);
         boolean finalIsLosing = (botValue > target) || (!userGuaranteedBust && botValue < estimatedUserScore);
-        if (!Deck.deck.isEmpty())
-        {
-            Card nextCard = Deck.deck.get(0);
-            if (botValue + nextCard.getNumber() <= target)
-            {
-                botActionDraw();
-            }
-            else
-            {
-                botStood = true;
-                System.out.println("Your opponent decided to stay.");
-            }
-        }
-        else
+        if (!Deck.deck.isEmpty() && !lockDraw)
         {
             if (finalIsLosing && bustChance < 0.65)
             {
@@ -1866,6 +1853,11 @@ public class Playgame
                 botStood = true;
                 System.out.println("Your opponent decided to stay.");
             }
+        }
+        else
+        {
+            botStood = true;
+            System.out.println("Your opponent decided to stay.");
         }
     }
     private static void botActionDraw() 
