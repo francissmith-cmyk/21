@@ -1747,7 +1747,7 @@ public class Playgame
                 }
                 else if (gap - 1 >= 1)
                 {
-                    String altCardNeeded = (gap - 1) + " card";
+                    String altCardNeeded = (gap - 1) + " Card";
                     if (botHasTrump(altCardNeeded) && Card.isCardInDeck(gap - 1)) 
                     {
                         playBotTrump(altCardNeeded); 
