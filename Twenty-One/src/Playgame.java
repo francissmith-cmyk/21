@@ -1598,7 +1598,7 @@ public class Playgame
             botLives = sawDistance - sawPlace;
             userLives = sawPlace;
             botWouldDie = ((botLives <= bet)||(active21 && botValue != target) && !bless);
-            highStakes = ((bet * 2) > botLives || userLives <= bet);
+            highStakes = ((((bet * 2) > botLives || userLives <= bet)||active21)&& !bless);
             botIsBust = (botValue > target);
             botIsLosing = botIsBust || (!userGuaranteedBust && botValue < estimatedUserScore);
             if (!usedTrump && timeLeft <= 10000 && highStakes && botHasTrump("Extend"))
@@ -1610,37 +1610,37 @@ public class Playgame
             }
             if (!usedTrump && botIsBust && highStakes) 
             {
-                if (!isHurrying) botPause(1000);
+                if (!isHurrying && !bless) botPause(1000);
                 double probUserBustedWorse = isHurrying ? 0.0 : getProbabilityUserBustedWorseThan(botValue);
                 if (probUserBustedWorse < 0.70)
                 {
-                    if (botHasTrump("Go for 24") && botValue <= 24) 
+                    if (botHasTrump("Go for 24") && !bless && botValue <= 24) 
                     { 
                     	botPause(200);
                         playBotTrump("Go for 24"); 
                         usedTrump = true;
                         if (botHasTrump("Dud")) playBotTrump("Dud");
                     }
-                    else if (botHasTrump("Go for 27") && botValue <= 27) 
+                    else if (botHasTrump("Go for 27") && !bless && botValue <= 27) 
                     { 
                     	botPause(200);
                         playBotTrump("Go for 27"); 
                         usedTrump = true;
                         if (botHasTrump("Dud")) playBotTrump("Dud");
                     }
-                    else if (botHasTrump("Return")) 
+                    else if (botHasTrump("Return") && !bless) 
                     { 
                     	botPause(200);
                         playBotTrump("Return"); 
                         usedTrump = true;
                     }
-                    else if (botHasTrump("Refresh")) 
+                    else if (botHasTrump("Refresh") && !bless) 
                     { 
                     	botPause(200);
                         playBotTrump("Refresh"); 
                         usedTrump = true;
                     }
-                    else if (botHasTrump("Exchange") && visibleUserScore <= target) 
+                    else if (botHasTrump("Exchange") && !bless && visibleUserScore <= target) 
                     { 
                         Card botLastCard = botPlayer.get(botPlayer.size() - 1);
                         Card userLastCard = userPlayer.get(userPlayer.size() - 1);
@@ -1655,7 +1655,7 @@ public class Playgame
                 }
             }
             boolean userHasCounterableTrump = userTrumpHistory.stream().anyMatch(e -> e.contains("Go for") || e.equals("One-up") || e.equals("Two-up") || e.equals("Bless"));
-            	if (!usedTrump && userHasCounterableTrump)
+            	if (!usedTrump && !bless && userHasCounterableTrump)
             	{
             	    if (botHasTrump("Reincarnation"))
             	    {
@@ -1715,7 +1715,7 @@ public class Playgame
                     usedTrump = true;
                 }
             }
-            if (!usedTrump && botValue == 17 && visibleUserScore > 17 && botHasTrump("Go for 17"))
+            if (!usedTrump && botValue == 17 && visibleUserScore > 17 && highStakes && botHasTrump("Go for 17"))
             {
             	botPause(200);
                 playBotTrump("Go for 17");
@@ -1755,20 +1755,20 @@ public class Playgame
                     }
                 }
             }
-            if (!usedTrump && botIsLosing && bustChance >= 0.50 && gap >= 1 && gap <= 8 && Card.isCardInDeck(gap) && botHasTrump("Perfect Draw")) 
+            if (!usedTrump && botIsLosing && highStakes && bustChance >= 0.50 && gap >= 1 && gap <= 8 && Card.isCardInDeck(gap) && botHasTrump("Perfect Draw")) 
             {
             	botPause(100);
                 playBotTrump("Perfect Draw"); 
                 usedTrump = true;
             }
 
-            if (!usedTrump && (!botIsLosing || botWouldDie)) 
+            if (!usedTrump && !bless && (!botIsLosing || botWouldDie)) 
             {
                 if (botValue >= target - 1 && (highStakes || userLives - 2 <= bet)) 
                 {
                     if (botHasTrump("Two-up")&&!isHurrying) 
                     { 
-                    	botPause(100);
+                    	botPause(300);
                         playBotTrump("Two-up"); 
                         usedTrump = true;
                         if (botHasTrump("Dud")) playBotTrump("Dud");
@@ -1778,7 +1778,7 @@ public class Playgame
                 {
                     if (botHasTrump("One-up")) 
                     { 
-                    	botPause(100);
+                    	botPause(300);
                         playBotTrump("One-up"); 
                         usedTrump = true;
                         if (botHasTrump("Dud")) playBotTrump("Dud");
@@ -1787,7 +1787,7 @@ public class Playgame
             }
             if (botHasTrump("21-Up") && botValue == target && !active21) 
             { 
-            	botPause(200);
+            	botPause(500);
                 playBotTrump("21-Up"); 
                 usedTrump = true;
                 while (botHasTrump("Dud")) 
@@ -1797,9 +1797,9 @@ public class Playgame
             }
             if (!usedTrump && botWouldDie && (botIsLosing || botIsBust)) 
             {
-                if (botHasTrump("Bless")) 
+                if (botHasTrump("Bless") && !bless) 
                 { 
-                	botPause(200);
+                	botPause(500);
                     playBotTrump("Bless"); 
                     usedTrump = true;
                     while (botHasTrump("Dud")) 
@@ -1838,8 +1838,7 @@ public class Playgame
         userGuaranteedBust = isUserGuaranteedBust(visibleUserScore);
         bustChance = getBustProbability(botValue);
         boolean finalIsLosing = (botValue > target) || (!userGuaranteedBust && botValue < estimatedUserScore);
-        boolean usedClairvoyanceThisTurn = botTrumpHistory.contains("Clairvoyance");
-        if (usedClairvoyanceThisTurn && !Deck.deck.isEmpty())
+        if (!Deck.deck.isEmpty())
         {
             Card nextCard = Deck.deck.get(0);
             if (botValue + nextCard.getNumber() <= target)
