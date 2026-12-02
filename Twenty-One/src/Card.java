@@ -27,12 +27,4 @@ public class Card
 		{
 		    return (this.number >= 100) ? "L" : String.valueOf(this.number);
 		}
-		public static boolean isCardInDeck(int value) 
-		{
-		    for (Card c : Deck.deck) 
-		    {
-		        if (c.getNumber() == value) return true;
-		    }
-		    return false;
-		}
 	}

@@ -1743,7 +1743,7 @@ public class Playgame
             {
             	botPause(400);
                 String cardNeeded = gap + " Card";
-                if (botHasTrump(cardNeeded) && Card.isCardInDeck(gap)) 
+                if (botHasTrump(cardNeeded) && isCardInDeck(gap)) 
                 {
                     playBotTrump(cardNeeded); 
                     usedTrump = true;
@@ -1751,14 +1751,14 @@ public class Playgame
                 else if (gap - 1 >= 1)
                 {
                     String altCardNeeded = (gap - 1) + " Card";
-                    if (botHasTrump(altCardNeeded) && Card.isCardInDeck(gap - 1)) 
+                    if (botHasTrump(altCardNeeded) && isCardInDeck(gap - 1)) 
                     {
                         playBotTrump(altCardNeeded); 
                         usedTrump = true;
                     }
                 }
             }
-            if (!usedTrump && botIsLosing && highStakes && bustChance >= 0.50 && gap >= 1 && gap <= 8 && Card.isCardInDeck(gap) && botHasTrump("Perfect Draw")) 
+            if (!usedTrump && botIsLosing && highStakes && bustChance >= 0.50 && gap >= 1 && gap <= 8 && isCardInDeck(gap) && botHasTrump("Perfect Draw")) 
             {
             	botPause(100);
                 playBotTrump("Perfect Draw"); 
@@ -1896,6 +1896,19 @@ public class Playgame
             userStood = false;
         }
     }
+	public static boolean isCardInDeck(int value) 
+    {
+        if (Deck.deck.isEmpty()) return false;
+        for (Card c : botPlayer) 
+        {
+            if (c.getNumber() == value) return false;
+        }
+        for (Card c : userPlayer) 
+        {
+            if (!c.getHidden() && c.getNumber() == value) return false;
+        }
+        return true;
+    }
     public static boolean botHasTrump(String effectName) 
     {
         for (TrumpCard card : botTrump) {
@@ -1950,17 +1963,35 @@ public class Playgame
         }
         return true;
     }
-    public static double getBustProbability(int currentScore) {
-        int totalCardsLeft = Deck.deck.size();
-        if (totalCardsLeft == 0) return 1.0;
-        int bustCards = 0;
-        for (Card c : Deck.deck) 
+    public static double getBustProbability(int currentScore) 
+    {
+        if (Deck.deck.isEmpty()) return 1.0;
+        List<Integer> knownCards = new ArrayList<>();
+        for (Card c : botPlayer) {
+            knownCards.add(c.getNumber());
+        }
+        for (Card c : userPlayer) 
         {
-            if (currentScore + c.getNumber() > target) {
-                bustCards++;
+            if (!c.getHidden()) 
+            {
+                knownCards.add(c.getNumber());
             }
         }
-        return (double) bustCards / totalCardsLeft;
+        int unseenCount = 0;
+        int bustCards = 0;
+        for (int val = 0; val <= 11; val++) 
+        {
+            if (!knownCards.contains(val)) 
+            {
+                unseenCount++;
+                if (currentScore + val > target) 
+                {
+                    bustCards++;
+                }
+            }
+        }
+        if (unseenCount == 0) return 1.0;
+        return (double) bustCards / unseenCount;
     }
     public static int getUserHiddenCardCount() 
     {
