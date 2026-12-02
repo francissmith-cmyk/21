@@ -302,7 +302,7 @@ public class Playgame
         }
         String[][] categories = {
             {"GO FOR CARDS", "Go for 17", "Go for 24", "Go for 27"},
-            {"HAND MANIPULATION CARDS", "Remove", "Return", "Exchange", "Reincarnation", "Refresh", "Disservice", "Reveal"},
+            {"HAND MANIPULATION CARDS", "Remove", "Return", "Exchange", "Refresh", "Disservice", "Reveal"},
             {"TRUMP CARD MANIPULATION CARDS","Destroy","Reincarnation"},
             {"BET MANIPULATION CARDS", "One-up", "Two-up", "Shield", "Shield+", "Bloodshed", "Bless", "21-Up"},
             {"FORCE-DRAW CARDS", "2 Card", "3 Card", "4 Card", "5 Card", "6 Card", "7 Card", "Perfect Draw"},
