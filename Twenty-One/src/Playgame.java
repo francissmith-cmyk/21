@@ -1670,36 +1670,39 @@ public class Playgame
             	        usedTrump = true;
             	    }
             	}
-            if (!usedTrump && botHasTrump("Clairvoyance") && highStakes && !Deck.deck.isEmpty())
-            {
-                Card topCard = Deck.deck.get(0);
-                int nextScore = botValue + topCard.getNumber();
-                if (botIsLosing || (nextScore <= target && nextScore > botValue) || botValue >= target - 5)
-                {
-                	botPause(300);
-                    playBotTrump("Clairvoyance");
-                    usedTrump = true;
-                    if (nextScore > target)
-                    {
-                    	if (botHasTrump("Shuffle"))
-                        {
-                         	botPause(200);
-                            playBotTrump("Shuffle");
-                            usedTrump = true;
-                        }
-                    	else if (botHasTrump("Refresh"))
-                        {
-                        	botPause(200);
-                            playBotTrump("Refresh");
-                        }
-                        else if (botHasTrump("Return") && botPlayer.size() > 1)
-                        {
-                        	botPause(200);
-                            playBotTrump("Return");
-                        }
-                    }
-                }
-            }
+            	if (!usedTrump && botHasTrump("Clairvoyance") && highStakes && !Deck.deck.isEmpty())
+            	{
+            	    if (botIsLosing || bustChance > 0 || botValue >= target - 5)
+            	    {
+            	        botPause(300);
+            	        playBotTrump("Clairvoyance");
+            	        usedTrump = true;
+            	        Card topCard = Deck.deck.get(0);
+            	        int nextScore = botValue + topCard.getNumber();
+
+            	        if (nextScore > target)
+            	        {
+            	            if (botHasTrump("Shuffle"))
+            	            {
+            	                botPause(200);
+            	                playBotTrump("Shuffle");
+            	                usedTrump = true;
+            	            }
+            	            else if (botHasTrump("Refresh"))
+            	            {
+            	                botPause(200);
+            	                playBotTrump("Refresh");
+            	                usedTrump = true;
+            	            }
+            	            else if (botHasTrump("Return") && botPlayer.size() > 1)
+            	            {
+            	                botPause(200);
+            	                playBotTrump("Return");
+            	                usedTrump = true;
+            	            }
+            	        }
+            	    }
+            	}
             if (!isHurrying && !usedTrump && highStakes) 
             {
             	botPause(300);
