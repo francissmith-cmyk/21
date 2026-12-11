@@ -25,6 +25,7 @@ public class TrumpDeck
 			deck.add(new TrumpCard ("Disservice", "Forces your opponent to draw a random card.","\u001B[93m"));
 			deck.add(new TrumpCard ("Reveal", "Tells you your opponent's first card.","\u001B[33m"));
 			deck.add(new TrumpCard ("Reveal", "Tells you your opponent's first card.","\u001B[33m"));
+			deck.add(new TrumpCard ("Deck Nuke", "Completely empties the drawing deck, nobody will able to draw.", "\u001B[93m"));
 			// Trump Deck Manipulation Cards
 			deck.add(new TrumpCard ("Destroy", "Removes opponent's last trump.","\u001B[33m"));
 			deck.add(new TrumpCard ("Destroy", "Removes opponent's last trump.","\u001B[33m"));

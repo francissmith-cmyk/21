@@ -302,13 +302,13 @@ public class Playgame
         }
         String[][] categories = {
             {"GO FOR CARDS", "Go for 17", "Go for 24", "Go for 27"},
-            {"HAND MANIPULATION CARDS", "Remove", "Return", "Exchange", "Refresh", "Disservice", "Reveal"},
+            {"HAND MANIPULATION CARDS", "Remove", "Return", "Exchange", "Refresh", "Disservice", "Reveal", "Deck Nuke"},
             {"TRUMP CARD MANIPULATION CARDS","Destroy","Reincarnation"},
             {"BET MANIPULATION CARDS", "One-up", "Two-up", "Shield", "Shield+", "Bloodshed", "Bless", "21-Up"},
             {"FORCE-DRAW CARDS", "2 Card", "3 Card", "4 Card", "5 Card", "6 Card", "7 Card", "Perfect Draw"},
             {"TIMER MANIPULATION CARDS", "Extend", "Rush"},
             {"MISCELLANEOUS CARDS", "Friendship", "Hush", "Clairvoyance", "Shuffle", "Dud"},
-            {"DEBUG EXCLUSIVE", "Wipeout", "Deck Nuke"}
+            {"DEBUG EXCLUSIVE", "Wipeout"}
         };
         java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
         java.util.Map<String, TrumpCard> cardMap = new java.util.HashMap<>();
@@ -742,6 +742,7 @@ public class Playgame
         	        new TrumpCard("Refresh", "Removes all of your cards, gives you two fresh ones.", "\u001B[33m"),
         	        new TrumpCard("Disservice", "Forces your opponent to draw a random card.", "\u001B[93m"),
         	        new TrumpCard("Reveal", "Tells you your opponent's first card.", "\u001B[33m"),
+        	        new TrumpCard("Deck Nuke", "Completely empties the drawing deck, nobody will able to draw.", "\u001B[93m"),
            	        new TrumpCard("Destroy", "Removes opponent's last trump.", "\u001B[33m"),
         	        new TrumpCard("Reincarnation", "Removes opponent's last trump + gives you one trump.", "\u001B[93m"),
         	        new TrumpCard("One-up", "Increases bet by 1.", "\u001B[31m"),
@@ -766,7 +767,6 @@ public class Playgame
         	        new TrumpCard("Shuffle", "Shuffles the remaining standard card deck.", "\u001B[36m"),
         	        new TrumpCard("Dud", "This Trump Card does literally nothing. Sorry!", "\u001B[90m"),
         	        new TrumpCard("Wipeout", "Steals every single Trump Card your opponent currently holds.", "\u001B[33m"),
-        	        new TrumpCard("Deck Nuke", "Completely empties the drawing deck, nobody will able to draw.", "\u001B[31m")
         	    };
         	    System.out.println("\n--- AVAILABLE TRUMP CARDS ---");
         	    for (int i = 0; i < catalog.length; i++) {
@@ -781,27 +781,27 @@ public class Playgame
         	        {
         	            System.out.println("\n\u001B[1m-- HAND MANIPULATION CARDS --\u001B[0m");
         	        } 
-        	        else if (i == 9)
+        	        else if (i == 10)
         	        {
         	            System.out.println("\n\u001B[1m-- TRUMP MANIPULATION CARDS --\u001B[0m");
         	        }
-        	        else if (i == 11) 
+        	        else if (i == 12) 
         	        {
         	            System.out.println("\n\u001B[1m-- BET MANIPULATION CARDS --\u001B[0m");
         	        } 
-        	        else if (i == 18) 
+        	        else if (i == 19) 
         	        {
         	            System.out.println("\n\u001B[1m-- FORCE-DRAW CARDS --\u001B[0m");
         	        } 
-        	        else if (i == 25) 
+        	        else if (i == 26) 
         	        {
         	            System.out.println("\n\u001B[1m-- TIMER MANIPULATION CARDS --\u001B[0m");
         	        }
-        	        else if (i == 27)
+        	        else if (i == 28)
         	        {
         	            System.out.println("\n\u001B[1m-- MISCELLANEOUS CARDS --\u001B[0m");
         	        }
-        	        else if (i == 32) 
+        	        else if (i == 33) 
         	        {
         	            System.out.println("\n\u001B[1m-- DEBUG EXCLUSIVE --\u001B[0m");
         	        }
@@ -1722,6 +1722,7 @@ public class Playgame
             {
             	botPause(200);
                 playBotTrump("Go for 17");
+                if (botHasTrump("Dud")) playBotTrump("Dud");
                 usedTrump = true;
             }
             if (!usedTrump && botHasTrump("Disservice") && highStakes && !Deck.deck.isEmpty()) 
@@ -1737,6 +1738,13 @@ public class Playgame
                     playBotTrump("Disservice");
                     usedTrump = true;
                 }
+            }
+            if (!lockDraw && botValue == target && botHasTrump("Deck Nuke") && highStakes)
+            {
+            	botPause(300);
+                playBotTrump("Deck Nuke");
+                if (botHasTrump("Dud")) playBotTrump("Dud");
+                usedTrump = true;
             }
             int gap = target - botValue;
             if (!usedTrump && botIsLosing && highStakes && gap >= 1 && gap < 8) 
@@ -1840,24 +1848,17 @@ public class Playgame
         estimatedUserScore = getEstimatedUserScore();
         userGuaranteedBust = isUserGuaranteedBust(visibleUserScore);
         bustChance = getBustProbability(botValue);
-        boolean finalIsLosing = (botValue > target) || (!userGuaranteedBust && botValue < estimatedUserScore);
-        if (!Deck.deck.isEmpty() && !lockDraw)
+        boolean cannotBust = (bustChance == 0.0);
+        boolean guaranteedLosing = (botValue > target && target > visibleUserScore) || (botValue > visibleUserScore && visibleUserScore > target)|| (!userGuaranteedBust && botValue < visibleUserScore);
+        boolean likelyLosing = (!userGuaranteedBust && botValue < estimatedUserScore);
+        boolean safePushWhileAhead = (!userGuaranteedBust && botValue >= estimatedUserScore && bustChance < 0.30);
+        boolean freeTrumpFarm = userGuaranteedBust && (bustChance < 0.30);
+        boolean shouldHit = cannotBust || guaranteedLosing || likelyLosing || safePushWhileAhead || freeTrumpFarm;
+        if (!Deck.deck.isEmpty() && !(botValue > target) && !lockDraw && shouldHit) 
         {
-            if (finalIsLosing && bustChance < 0.65)
-            {
-                botActionDraw();
-            }
-            else if (bustChance < 0.18)
-            {
-                botActionDraw();
-            }
-            else
-            {
-                botStood = true;
-                System.out.println("Your opponent decided to stay.");
-            }
-        }
-        else
+            botActionDraw();
+        } 
+        else 
         {
             botStood = true;
             System.out.println("Your opponent decided to stay.");
