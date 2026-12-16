@@ -32,6 +32,7 @@ public class Playgame
     static boolean bless = false;
     static ArrayList<String> userTrumpHistory = new ArrayList<String>();
     static ArrayList<String> botTrumpHistory = new ArrayList<String>();
+    static ArrayList<Card> botDeducedCards = new ArrayList<Card>();
     public static void main(String[] args) throws InterruptedException 
     {
         Greetplayer();
@@ -131,6 +132,7 @@ public class Playgame
         active21 = false;
         moveTimer = defaultMoveTimer;
         lockDraw = false;
+        botDeducedCards.clear();
     }
     public static void userTurn() 
     {
@@ -1749,20 +1751,42 @@ public class Playgame
             int gap = target - botValue;
             if (!usedTrump && botIsLosing && highStakes && gap >= 1 && gap < 8) 
             {
-            	botPause(400);
+                botPause(400);
                 String cardNeeded = gap + " Card";
+                String altCardNeeded = (gap - 1) + " Card";
+                int attemptedVal = -1;
+
                 if (botHasTrump(cardNeeded) && isCardInDeck(gap)) 
                 {
+                    attemptedVal = gap;
                     playBotTrump(cardNeeded); 
                     usedTrump = true;
                 }
-                else if (gap - 1 >= 1)
+                else if (gap - 1 >= 1 && botHasTrump(altCardNeeded) && isCardInDeck(gap - 1)) 
                 {
-                    String altCardNeeded = (gap - 1) + " Card";
-                    if (botHasTrump(altCardNeeded) && isCardInDeck(gap - 1)) 
+                    attemptedVal = gap - 1;
+                    playBotTrump(altCardNeeded); 
+                    usedTrump = true;
+                }
+                if (attemptedVal != -1) 
+                {
+                    int expectedNewScore = (target - gap) + attemptedVal;
+                    if (botValue != expectedNewScore)
                     {
-                        playBotTrump(altCardNeeded); 
-                        usedTrump = true;
+                        int unknownHiddenCount = 0;
+                        Card lastUnknownHiddenCard = null;
+                        for (Card c : userPlayer) 
+                        {
+                            if (c.getHidden() && !botDeducedCards.contains(c)) 
+                            {
+                                unknownHiddenCount++;
+                                lastUnknownHiddenCard = c;
+                            }
+                        }
+                        if (unknownHiddenCount == 1 && lastUnknownHiddenCard != null && lastUnknownHiddenCard.getNumber() == attemptedVal) 
+                        {
+                            botDeducedCards.add(lastUnknownHiddenCard);
+                        }
                     }
                 }
             }
@@ -1897,26 +1921,6 @@ public class Playgame
             userStood = false;
         }
     }
-	public static boolean isCardInDeck(int value) 
-    {
-        if (Deck.deck.isEmpty()) return false;
-        for (Card c : botPlayer) 
-        {
-            if (c.getNumber() == value) return false;
-        }
-        for (Card c : userPlayer) 
-        {
-            if (!c.getHidden() && c.getNumber() == value) return false;
-        }
-        return true;
-    }
-    public static boolean botHasTrump(String effectName) 
-    {
-        for (TrumpCard card : botTrump) {
-            if (card.getFunction().equals(effectName)) return true;
-        }
-        return false;
-    }
     public static void playBotTrump(String effectName) 
     {
         for (int i = 0; i < botTrump.size(); i++) 
@@ -1933,17 +1937,34 @@ public class Playgame
             }
         }
     }
+    public static boolean botHasTrump(String effectName) 
+    {
+        for (TrumpCard card : botTrump) {
+            if (card.getFunction().equals(effectName)) return true;
+        }
+        return false;
+    }
+    public static boolean isCardInDeck(int value) 
+    {
+        if (Deck.deck.isEmpty()) return false;
+        for (Card c : botPlayer) 
+        {
+            if (c.getNumber() == value) return false;
+        }
+        for (Card c : userPlayer) 
+        {
+            if ((!c.getHidden() || botDeducedCards.contains(c)) && c.getNumber() == value) return false;
+        }
+        return true;
+    }
     public static int getVisibleUserScore() 
     {
         int score = 0;
-        if (userPlayer.size() > 1) 
+        for (Card c : userPlayer) 
         {
-            for (int i = 1; i < userPlayer.size(); i++) 
+            if (!c.getHidden() || botDeducedCards.contains(c))
             {
-                if (!userPlayer.get(i).getHidden())
-                {
-                    score += userPlayer.get(i).getNumber();
-                }
+                score += c.getNumber();
             }
         }
         return score;
@@ -1956,9 +1977,9 @@ public class Playgame
         {
             boolean cardIsGone = false;
             for (Card c : botPlayer) if (c.getNumber() == val) cardIsGone = true;
-            for (int i = 1; i < userPlayer.size(); i++) 
+            for (Card c : userPlayer) 
             {
-                if (userPlayer.get(i).getNumber() == val && !userPlayer.get(i).getHidden()) cardIsGone = true;
+                if (c.getNumber() == val && (!c.getHidden() || botDeducedCards.contains(c))) cardIsGone = true;
             }
             if (!cardIsGone) return false;
         }
@@ -1973,7 +1994,7 @@ public class Playgame
         }
         for (Card c : userPlayer) 
         {
-            if (!c.getHidden()) 
+            if (!c.getHidden() || botDeducedCards.contains(c)) 
             {
                 knownCards.add(c.getNumber());
             }
@@ -1999,7 +2020,7 @@ public class Playgame
         int hiddenCount = 0;
         for (Card c : userPlayer) 
         {
-            if (c.getHidden()) 
+            if (c.getHidden() && !botDeducedCards.contains(c)) 
             {
                 hiddenCount++;
             }
@@ -2021,7 +2042,7 @@ public class Playgame
         }
         for (Card c : userPlayer) 
         {
-            if (!c.getHidden()) 
+            if (!c.getHidden() || botDeducedCards.contains(c)) 
             {
                 knownCards.add(c.getNumber());
             }
@@ -2065,7 +2086,7 @@ public class Playgame
         }
         List<Integer> knownCards = new ArrayList<>();
         for (Card c : botPlayer) knownCards.add(c.getNumber());
-        for (Card c : userPlayer) if (!c.getHidden()) knownCards.add(c.getNumber());
+        for (Card c : userPlayer) if (!c.getHidden() || botDeducedCards.contains(c)) knownCards.add(c.getNumber());
         List<Integer> availableCards = new ArrayList<>();
         for (int val = 0; val <= 11; val++) 
         {
@@ -2102,6 +2123,17 @@ public class Playgame
         }
         return totalCombinations == 0 ? 0.0 : ((double) worseBustCombinations / totalCombinations);
     }
+    public static void botPause(int millis) 
+    {
+        try 
+        {
+            Thread.sleep(millis);
+        } 
+        catch (InterruptedException e) 
+        {
+            Thread.currentThread().interrupt();
+        }
+    }
     public static double getAverageAvailableCardValue() 
     {
         List<Integer> knownCards = new ArrayList<>();
@@ -2110,7 +2142,7 @@ public class Playgame
         }
         for (Card c : userPlayer) 
         {
-            if (!c.getHidden()) 
+            if (!c.getHidden() || botDeducedCards.contains(c)) 
             {
                 knownCards.add(c.getNumber());
             }
@@ -2127,17 +2159,6 @@ public class Playgame
         }
         if (availableCount == 0) return 5.5;
         return (double) totalAvailableSum / availableCount;
-    }
-    public static void botPause(int millis) 
-    {
-        try 
-        {
-            Thread.sleep(millis);
-        } 
-        catch (InterruptedException e) 
-        {
-            Thread.currentThread().interrupt();
-        }
     }
     public static void getWinner()
     {
