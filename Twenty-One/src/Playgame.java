@@ -1705,21 +1705,21 @@ public class Playgame
             	        }
             	    }
             	}
-            if (!isHurrying && !usedTrump && highStakes) 
-            {
-            	botPause(300);
-                if (botHasTrump("Reveal") && userPlayer.get(0).getHidden()) 
+            	if (!isHurrying && !usedTrump && highStakes) 
                 {
-                    playBotTrump("Reveal"); 
-                    usedTrump = true;
+                    botPause(300);
+                    if (botHasTrump("Reveal") && userPlayer.get(0).getHidden() && !botDeducedCards.contains(userPlayer.get(0))) 
+                    {
+                        playBotTrump("Reveal"); 
+                        usedTrump = true;
+                    }
+                    else if (!isHurrying && !usedTrump && highStakes && moveTimer >= 15000 && botHasTrump("Rush"))
+                    {
+                        botPause(200);
+                        playBotTrump("Rush");
+                        usedTrump = true;
+                    }
                 }
-                else if (!isHurrying && !usedTrump && highStakes && moveTimer >= 15000 && botHasTrump("Rush"))
-                {
-                	botPause(200);
-                    playBotTrump("Rush");
-                    usedTrump = true;
-                }
-            }
             if (!usedTrump && botValue == 17 && visibleUserScore > 17 && highStakes && botHasTrump("Go for 17"))
             {
             	botPause(200);
