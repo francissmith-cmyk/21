@@ -1705,21 +1705,21 @@ public class Playgame
             	        }
             	    }
             	}
-            	if (!isHurrying && !usedTrump && highStakes) 
+            if (!isHurrying && !usedTrump && highStakes) 
+            {
+            	botPause(300);
+                if (botHasTrump("Reveal") && userPlayer.get(0).getHidden()) 
                 {
-                    botPause(300);
-                    if (botHasTrump("Reveal") && userPlayer.get(0).getHidden() && !botDeducedCards.contains(userPlayer.get(0))) 
-                    {
-                        playBotTrump("Reveal"); 
-                        usedTrump = true;
-                    }
-                    else if (!isHurrying && !usedTrump && highStakes && moveTimer >= 15000 && botHasTrump("Rush"))
-                    {
-                        botPause(200);
-                        playBotTrump("Rush");
-                        usedTrump = true;
-                    }
+                    playBotTrump("Reveal"); 
+                    usedTrump = true;
                 }
+                else if (!isHurrying && !usedTrump && highStakes && moveTimer >= 15000 && botHasTrump("Rush"))
+                {
+                	botPause(200);
+                    playBotTrump("Rush");
+                    usedTrump = true;
+                }
+            }
             if (!usedTrump && botValue == 17 && visibleUserScore > 17 && highStakes && botHasTrump("Go for 17"))
             {
             	botPause(200);
@@ -1773,19 +1773,14 @@ public class Playgame
                     int expectedNewScore = (target - gap) + attemptedVal;
                     if (botValue != expectedNewScore)
                     {
-                        int unknownHiddenCount = 0;
                         Card lastUnknownHiddenCard = null;
                         for (Card c : userPlayer) 
                         {
                             if (c.getHidden() && !botDeducedCards.contains(c)) 
                             {
-                                unknownHiddenCount++;
                                 lastUnknownHiddenCard = c;
+                                botDeducedCards.add(lastUnknownHiddenCard);
                             }
-                        }
-                        if (unknownHiddenCount == 1 && lastUnknownHiddenCard != null && lastUnknownHiddenCard.getNumber() == attemptedVal) 
-                        {
-                            botDeducedCards.add(lastUnknownHiddenCard);
                         }
                     }
                 }
