@@ -1066,18 +1066,28 @@ public class Playgame
         {
             if (opponentPlayerList.size() > 1) 
             {
-                int removedCardVal = opponentPlayerList.get(opponentPlayerList.size() - 1).getNumber();
+                Card removedCard = opponentPlayerList.remove(opponentPlayerList.size() - 1);
+                int removedCardVal = removedCard.getNumber();
                 if (isUserTurn) botValue -= removedCardVal;
-                else userValue -= removedCardVal;
-                
-                opponentPlayerList.remove(opponentPlayerList.size() - 1);
-                
+                else 
+                {
+                    userValue -= removedCardVal;
+           
+                    if (removedCard.getHidden()) 
+                    {
+                        botDeducedCards.remove((removedCardVal));
+                        if (getRawUserHiddenCount() < botDeducedCards.size()) 
+                        {
+                            botDeducedCards.clear();
+                        }
+                    }
+                }
                 String valStr = (removedCardVal >= 100) ? " \u001B[31mL\u001B[0m " : String.valueOf(removedCardVal);
                 System.out.println(actorName + " \u001B[33mremoved\u001B[0m " + targetName + " last card (" + valStr + ").");
             } 
             else 
             {
-                System.out.println("Cannot \u001B[33mremove\u001B[0m " + targetName + " first card!");
+                System.out.println("Cannot \u001B[33mremove\u001B[0m " + targetName + " first card.");
             }
         }
         else if (effect.equals("Return")) 
@@ -1105,6 +1115,15 @@ public class Playgame
                 Card bCard = botPlayer.remove(botPlayer.size() - 1);
                 userValue -= uCard.getNumber();
                 botValue -= bCard.getNumber();
+                if (uCard.getHidden()) 
+                {
+                    botDeducedCards.remove(uCard.getNumber());
+                    if (getRawUserHiddenCount() < botDeducedCards.size()) 
+                    {
+                        botDeducedCards.clear();
+                    }
+                }
+
                 boolean userHasL = false;
                 for (Card c : userPlayer)
                 {
@@ -2117,6 +2136,15 @@ public class Playgame
             }
         }
         return totalCombinations == 0 ? 0.0 : ((double) worseBustCombinations / totalCombinations);
+    }
+    public static int getRawUserHiddenCount() 
+    {
+        int count = 0;
+        for (Card c : userPlayer) 
+        {
+            if (c.getHidden()) count++;
+        }
+        return count;
     }
     public static void botPause(int millis) 
     {
